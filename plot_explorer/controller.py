@@ -87,8 +87,21 @@ class PlotController:
             f"Pairs: {pairs_text}<br>"
             f"Dividers: {divs_text}"
         )
+        self._update_history(m.k)
         self.view.figure.title.text = f"f(x) = sqrt(x^2 + k) - x   (k = {m.k:.2f})"
         signals.recomputed.send(self)
+
+    def _update_history(self, k):
+        k_max = int(k)
+        ks, pairs_col, divs_col = [], [], []
+        for ki in range(1, k_max + 1):
+            pts = math_core.first_n_on_curve(float(ki), 10)
+            if not pts:
+                continue
+            ks.append(ki)
+            pairs_col.append(", ".join(f"({_fmt(a)},{_fmt(b)})" for a, b in pts))
+            divs_col.append(", ".join(f"{_fmt(b)}·{_fmt(b + 2 * a)}" for a, b in pts))
+        self.view.history_source.data = dict(k=ks, pairs=pairs_col, dividers=divs_col)
 
     def initial_render(self):
         self._recompute()

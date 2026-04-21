@@ -1,10 +1,11 @@
 from pathlib import Path
 
 from bokeh.layouts import column, row
-from bokeh.models import Button, ColumnDataSource, CustomJS, Div, NumericInput, Slider
+from bokeh.models import Button, ColumnDataSource, CustomJS, DataTable, Div, NumericInput, Slider, TableColumn
 from bokeh.plotting import figure
 
-_JS_PATH = Path(__file__).resolve().parent.parent / "static" / "key_listener.js"
+_STATIC_DIR = Path(__file__).resolve().parent.parent / "static"
+_JS_PATH = _STATIC_DIR / "key_listener.js"
 
 
 class PlotView:
@@ -31,6 +32,20 @@ class PlotView:
         self.dec_button = Button(label="-1", width=50)
         self.inc_button = Button(label="+1", width=50)
 
+        self.history_source = ColumnDataSource(data=dict(k=[], pairs=[], dividers=[]))
+        self.history_table = DataTable(
+            source=self.history_source,
+            columns=[
+                TableColumn(field="k", title="k", width=60),
+                TableColumn(field="pairs", title="pairs", width=200),
+                TableColumn(field="dividers", title="dividers", width=200),
+            ],
+            width=500,
+            sizing_mode="stretch_height",
+            index_position=None,
+            autosize_mode="none",
+        )
+
         self.key_trigger = ColumnDataSource(data=dict(delta=[0], tick=[0]))
         self.key_listener = Div(text="", width=0, height=0, stylesheets=[])
         self.key_listener.js_on_change(
@@ -48,7 +63,11 @@ class PlotView:
                 self.count_div,
                 self.key_listener,
             ),
-            self.figure,
+            row(
+                self.figure,
+                self.history_table,
+                sizing_mode="stretch_both",
+            ),
             sizing_mode="stretch_both",
         )
 
